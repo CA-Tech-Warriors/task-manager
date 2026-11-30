@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { formatDate, isDueWithin, isOverdue } from '../utils/dates';
 import { useDebouncedValue } from '../utils/hooks';
+import { plainText } from '../utils/markdown';
 import EmptyState from '../components/EmptyState';
 import ViewSwitch from '../components/ViewSwitch';
 import { CalendarIcon, CheckIcon, EditIcon, PlusIcon, SearchIcon, TrashIcon } from '../components/Icons';
@@ -245,7 +246,7 @@ export default function Dashboard() {
                         <Link to={`/tasks/${task.id}`} className="task-row__title">
                           {task.title}
                         </Link>
-                        {task.description && <span className="task-row__desc">{task.description}</span>}
+                        {task.description && <span className="task-row__desc">{plainText(task.description)}</span>}
                       </div>
                       <div className="task-row__meta">
                         <PriorityBadge value={task.priority} />

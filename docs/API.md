@@ -81,4 +81,5 @@ Every error uses one shape. `errors` appears only when specific fields are wrong
 - Usernames: 3 to 30 characters, using letters, numbers, `_`, `.` or `-`. Email must be a valid address.
 - Tokens expire after `JWT_EXPIRES_IN` (1 day), or `JWT_REMEMBER_EXPIRES_IN` (7 days) when `rememberMe` is true.
 - `title` 1 to 100 characters, `description` up to 500. HTML is stripped before saving.
+- `description` can use simple Markdown for formatting: `**bold**`, `*italic*`, `#` and `##` for larger text, `-` and `1.` lists, `[text](https://...)` links and `![what it shows](https://...)` images from a web address. It's stored as plain text, and the frontend turns the marks into formatting. Link and image addresses must start with http:// or https://, and images aren't uploaded or stored by the API. Emoji are plain text.
 - Users only ever see and change their own tasks.
