@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { CATEGORY_MAX, DESCRIPTION_MAX, PRIORITIES, STATUSES, TITLE_MAX } from '../config';
 import { formatDate, todayISO, toISODate } from '../utils/dates';
 import { validateTask } from '../utils/validation';
 import { BusyButton, FieldError, PriorityBadge, StatusBadge } from './ui';
 import { PlusIcon } from './Icons';
+import { renderMarkdown } from '../utils/markdown';
 import { Link } from 'react-router-dom';
+
+// The formatting editor is a big download, so it only loads when a task form opens.
+const DescriptionEditor = lazy(() => import('./DescriptionEditor'));
 
 const EMPTY_TASK = {
   title: '',
@@ -33,7 +37,11 @@ export default function TaskForm({
   aside = null,
   cancelTo = '/dashboard',
 }) {
-  const [task, setTask] = useState(() => ({ ...EMPTY_TASK, ...initial, dueDate: toISODate(initial?.dueDate) }));
+  const [task, setTask] = useState(() => ({
+    ...EMPTY_TASK,
+    ...initial,
+    dueDate: toISODate(initial?.dueDate),
+  }));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
@@ -100,24 +108,28 @@ export default function TaskForm({
 
         <div className="field">
           <div className="field__top">
-            <label htmlFor="task-description" className="field__label">
+            {/* The editor isn't a form input, so clicking the label focuses it by hand. */}
+            <label
+              id="task-description-label"
+              className="field__label"
+              onClick={() => document.getElementById('task-description')?.focus()}
+            >
               Description <span className="field__optional">(optional)</span>
             </label>
-            <span className="field__count">
+            <span className={`field__count${task.description.length > DESCRIPTION_MAX ? ' field__count--over' : ''}`}>
               {task.description.length} / {DESCRIPTION_MAX}
             </span>
           </div>
-          <textarea
-            id="task-description"
-            className="input textarea"
-            rows={4}
-            value={task.description}
-            onChange={set('description')}
-            maxLength={DESCRIPTION_MAX}
-            aria-invalid={Boolean(errors.description)}
-            aria-describedby={errors.description ? 'task-description-error' : undefined}
-            placeholder="Add details, links or notes"
-          />
+          <Suspense fallback={<div className="editor editor--loading" aria-hidden="true" />}>
+            <DescriptionEditor
+              id="task-description"
+              labelledBy="task-description-label"
+              value={task.description}
+              onChange={(description) => setTask((t) => ({ ...t, description }))}
+              invalid={Boolean(errors.description)}
+              describedBy={errors.description ? 'task-description-error' : undefined}
+            />
+          </Suspense>
           <FieldError id="task-description-error" message={errors.description} />
         </div>
 
@@ -232,7 +244,9 @@ export default function TaskForm({
                     <span className={`preview-row__title${title ? '' : ' preview-row__title--empty'}`}>
                       {title || 'Untitled task'}
                     </span>
-                    {task.description.trim() && <span className="preview-row__desc">{task.description}</span>}
+                    {task.description.trim() && (
+                      <div className="preview-row__desc md">{renderMarkdown(task.description)}</div>
+                    )}
                     <span className="preview-row__meta">
                       <PriorityBadge value={task.priority} />
                       <StatusBadge value={task.status} />

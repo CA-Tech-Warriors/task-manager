@@ -26,6 +26,7 @@ authentication, user roles, a hosted PostgreSQL database and automated tests.
 
 - Sign up, log in with username or email, and choose "remember me" to stay logged in for 7 days
 - Create, view, edit and delete tasks with a title, description, status, priority and due date
+- Description editor that shows formatting as you type: bold, italic, text size, lists, links, images from a web address and emoji
 - Search, filter by status and priority, and sort by created date or due date
 - List and board views, with a progress bar and counts for each status and tasks due this week
 - Light and dark theme
@@ -35,7 +36,7 @@ authentication, user roles, a hosted PostgreSQL database and automated tests.
 
 ## Tech stack
 
-- **Frontend:** React 18, React Router 7, Vite
+- **Frontend:** React 18, React Router 7, Vite, TipTap (description editor)
 - **Backend:** Node.js, Express 4, Sequelize
 - **Database:** PostgreSQL (hosted on Supabase)
 - **Auth and security:** JWT, bcrypt, Helmet, CORS, express-rate-limit, express-validator, sanitize-html
