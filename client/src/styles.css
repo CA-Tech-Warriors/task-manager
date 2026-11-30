@@ -24,6 +24,11 @@
   --red: #b42318;
   --red-soft: #fef3f2;
   --red-line: #fecdca;
+  /* Text on filled teal, dark or red backgrounds (buttons, chips, badges) */
+  --on-accent: #ffffff;
+  --danger-hover: #912018;
+  /* Quieter text (finished tasks, placeholders) that still meets contrast */
+  --ink-quiet: #64748b;
 
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
@@ -55,10 +60,13 @@
   --amber: #fcd34d;
   --amber-soft: #78350f;
   --slate-soft: #1e293b;
-  --red: #f87171;
+  --red: #fca5a5;
   --red-soft: #7f1d1d;
   --red-line: #b91c1c;
   --shadow-pop: 0 24px 44px rgba(2, 6, 23, 0.5);
+  --on-accent: #0b1220;
+  --danger-hover: #fecaca;
+  --ink-quiet: #94a3b8;
 }
 
 *,
@@ -120,12 +128,12 @@ textarea {
   z-index: 50;
   padding: 10px 14px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
   border-radius: var(--radius-sm);
 }
 .skip-link:focus {
   top: 12px;
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .muted {
@@ -223,7 +231,7 @@ textarea {
   width: 80px;
   height: 80px;
   background: var(--teal);
-  color: #fff;
+  color: var(--on-accent);
   font-family: var(--font-display);
   font-size: 34px;
 }
@@ -323,11 +331,11 @@ textarea {
 }
 .btn--primary {
   background: var(--teal);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn--primary:hover:not(:disabled) {
   background: var(--teal-dark);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn--secondary {
   background: var(--surface);
@@ -353,11 +361,11 @@ textarea {
 }
 .btn--danger {
   background: var(--red);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn--danger:hover:not(:disabled) {
-  background: #912018;
-  color: #fff;
+  background: var(--danger-hover);
+  color: var(--on-accent);
 }
 .btn--danger-outline {
   background: var(--surface);
@@ -460,7 +468,7 @@ textarea {
 }
 .badge--admin {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .dot {
@@ -887,7 +895,7 @@ legend.field__label {
   background: var(--ground);
 }
 .mini-task--done .mini-task__title {
-  color: #64748b;
+  color: var(--ink-quiet);
   text-decoration: line-through;
   font-weight: 500;
 }
@@ -1049,7 +1057,7 @@ legend.field__label {
 .chip--on:hover {
   background: var(--teal);
   border-color: var(--teal);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
 }
 .toolbar__end {
@@ -1108,7 +1116,7 @@ legend.field__label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--on-accent);
   flex: none;
 }
 .checkbox-visual--on {
@@ -1132,7 +1140,7 @@ legend.field__label {
   text-decoration: underline;
 }
 .task-row--done .task-row__title {
-  color: #64748b;
+  color: var(--ink-quiet);
   text-decoration: line-through;
 }
 .task-row__desc {
@@ -1229,7 +1237,7 @@ legend.field__label {
 }
 .step__num--on {
   background: var(--teal);
-  color: #fff;
+  color: var(--on-accent);
 }
 .step__body {
   display: flex;
@@ -1311,7 +1319,7 @@ legend.field__label {
   text-decoration: underline;
 }
 .board-card__title--done {
-  color: #64748b;
+  color: var(--ink-quiet);
   text-decoration: line-through;
 }
 .board-card__meta {
@@ -1402,7 +1410,7 @@ legend.field__label {
   overflow-wrap: anywhere;
 }
 .preview-row__title--empty {
-  color: #94a3b8;
+  color: var(--ink-quiet);
   font-style: italic;
 }
 .preview-row__desc {
@@ -1781,7 +1789,7 @@ legend.field__label {
   content: attr(data-placeholder);
   float: left;
   height: 0;
-  color: #94a3b8;
+  color: var(--ink-quiet);
   pointer-events: none;
 }
 .editor__input h1,

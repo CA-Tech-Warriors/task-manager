@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import HardBreak from '@tiptap/extension-hard-break';
 import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
+import { ListItem } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
 import { Markdown } from 'tiptap-markdown';
 import { BulletListIcon, ImageIcon, LinkIcon, NumberedListIcon, SmileIcon } from './Icons';
@@ -73,6 +74,16 @@ const LineBreak = HardBreak.extend({
   },
 });
 
+// List items normally use Tab to indent, which would trap keyboard users in the editor
+// (and nested lists can't be shown in the preview). Here Tab always moves to the next field.
+const FlatListItem = ListItem.extend({
+  addKeyboardShortcuts() {
+    return {
+      Enter: () => this.editor.commands.splitListItem(this.name),
+    };
+  },
+});
+
 const WebLink = Link.extend({
   addStorage() {
     return {
@@ -120,7 +131,9 @@ export default function DescriptionEditor({ id, labelledBy, value, onChange, inv
         underline: false,
         hardBreak: false,
         link: false,
+        listItem: false,
       }),
+      FlatListItem,
       LineBreak,
       WebLink.configure({
         openOnClick: false,
