@@ -49,6 +49,11 @@ export default function Login() {
             <p className="muted">Log in to see your tasks.</p>
           </div>
 
+          {location.state?.passwordReset && !formError && (
+            <div className="alert alert--success" role="status">
+              <span className="alert__text">Your password was updated. Log in with the new one.</span>
+            </div>
+          )}
           <ErrorBanner message={formError} />
 
           <div className="field">
@@ -92,6 +97,9 @@ export default function Login() {
               </button>
             </div>
             <FieldError id="password-error" message={errors.password} />
+            <Link to="/forgot-password" className="field__link">
+              Forgot password?
+            </Link>
           </div>
 
           <label className="checkbox-row">

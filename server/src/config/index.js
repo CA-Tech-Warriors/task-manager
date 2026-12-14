@@ -15,6 +15,9 @@ const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
   jwtRememberExpiresIn: process.env.JWT_REMEMBER_EXPIRES_IN || '7d',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  // Password reset email. Optional: without both, development prints the link instead.
+  brevoApiKey: process.env.BREVO_API_KEY || '',
+  mailFrom: process.env.MAIL_FROM || '',
   bcryptRounds: Math.max(10, Number(process.env.BCRYPT_ROUNDS) || 12),
 };
 

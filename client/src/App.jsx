@@ -6,16 +6,22 @@ import Board from './pages/Board';
 import CreateTask from './pages/CreateTask';
 import Dashboard from './pages/Dashboard';
 import EditTask from './pages/EditTask';
+import ForgotPassword from './pages/ForgotPassword';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import NotFound from './pages/NotFound';
 import Profile from './pages/Profile';
 import Register from './pages/Register';
+import ResetPassword from './pages/ResetPassword';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+
+      {/* Open to everyone: a browser that is still logged in can use a reset link or ask for a new one. */}
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<Login />} />

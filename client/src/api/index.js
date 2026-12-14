@@ -67,6 +67,9 @@ export const authApi = {
       authResult,
     ),
   register: (fields) => request('/api/auth/register', { method: 'POST', body: fields }).then(authResult),
+  forgotPassword: (email) => request('/api/auth/forgot-password', { method: 'POST', body: { email } }),
+  resetPassword: (token, password) =>
+    request('/api/auth/reset-password', { method: 'POST', body: { token, password } }),
   me: () => request('/api/auth/me').then((d) => normalizeUser(unwrap(d, 'user'))),
   profile: () => request('/api/auth/profile').then((d) => normalizeUser(unwrap(d, 'user', 'profile'))),
   updateProfile: (fields) =>

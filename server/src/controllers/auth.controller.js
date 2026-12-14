@@ -5,7 +5,8 @@ const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize');
 const config = require('../config');
 const { User, Role } = require('../models');
-const { signToken } = require('../utils/tokens');
+const { signToken, signResetToken, readResetUserId, verifyResetToken } = require('../utils/tokens');
+const mailer = require('../utils/mailer');
 
 // POST /api/auth/register  body { username, email, password }
 // 201 { token, user }  |  400 field errors  |  409 username or email taken
@@ -173,6 +174,45 @@ exports.changePassword = async (req, res) => {
 
   const newPasswordHash = await bcrypt.hash(newPassword, config.bcryptRounds);
   await account.update({ passwordHash: newPasswordHash });
+
+  return res.status(200).json({ message: 'Password updated.' });
+};
+
+// POST /api/auth/forgot-password  body { email }
+// 200 { message }, the same whether or not the email has an account.
+exports.forgotPassword = async (req, res) => {
+  const account = await User.scope('withPassword').findOne({ where: { email: req.body.email } });
+
+  res.status(200).json({ message: 'If an account exists for that email, we have sent a reset link.' });
+  if (!account) return;
+
+  // Sent after answering, so response time doesn't reveal whether the account exists.
+  const clientUrl = config.clientUrl.replace(/\/+$/, '');
+  const link = `${clientUrl}/reset-password#token=${signResetToken(account)}`;
+  mailer
+    .sendPasswordReset(account.email, link)
+    .catch((err) => console.error('Password reset email failed:', err.message));
+};
+
+// POST /api/auth/reset-password  body { token, password }
+// 200 { message }  |  400 { message } for any bad link  |  400 { errors: { password } }
+exports.resetPassword = async (req, res) => {
+  const { token, password } = req.body;
+  const invalidLink = () => ApiError.badRequest('This reset link is invalid or has expired.');
+
+  const userId = readResetUserId(token);
+  if (!userId) throw invalidLink();
+
+  const account = await User.scope('withPassword').findByPk(userId);
+  if (!account || !verifyResetToken(token, account)) throw invalidLink();
+
+  const passwordHash = await bcrypt.hash(password, config.bcryptRounds);
+  // Matching the old hash means two submissions of one link can't both succeed.
+  const [changed] = await User.update(
+    { passwordHash },
+    { where: { id: account.id, passwordHash: account.passwordHash } },
+  );
+  if (!changed) throw invalidLink();
 
   return res.status(200).json({ message: 'Password updated.' });
 };

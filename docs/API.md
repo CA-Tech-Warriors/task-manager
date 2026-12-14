@@ -42,12 +42,12 @@ Every error uses one shape. `errors` appears only when specific fields are wrong
 
 | Status | When |
 | --- | --- |
-| 400 | Validation failed, bad JSON |
+| 400 | Validation failed, bad JSON, bad or used password reset link |
 | 401 | No token, bad token, expired token, wrong login details |
 | 403 | Logged in, but not allowed (non-admin on `/api/admin`) |
 | 404 | Not found, or a task that belongs to someone else |
 | 409 | Username or email already taken |
-| 429 | Too many login or sign-up attempts |
+| 429 | Too many login, sign-up or password reset attempts |
 | 500 | Server error (no stack trace in production) |
 | 501 | Route exists but isn't built yet (scaffold placeholder) |
 | 503 | Database not connected |
@@ -59,6 +59,8 @@ Every error uses one shape. `errors` appears only when specific fields are wrong
 | GET | `/api/health` | | 200 `{ status, database }` |
 | POST | `/api/auth/register` | `{ username, email, password }` | 201 `{ token, user }` |
 | POST | `/api/auth/login` | `{ username, password, rememberMe }` (`username` may be an email) | 200 `{ token, user }` |
+| POST | `/api/auth/forgot-password` | `{ email }` | 200 `{ message }` |
+| POST | `/api/auth/reset-password` | `{ token, password }` | 200 `{ message }` |
 | GET | `/api/auth/me` | | 200 `{ user }` |
 | GET | `/api/auth/profile` | | 200 `{ user }` |
 | PUT | `/api/auth/profile` | `{ username, email }` | 200 `{ user }` |
@@ -83,3 +85,6 @@ Every error uses one shape. `errors` appears only when specific fields are wrong
 - `title` 1 to 100 characters, `description` up to 500. HTML is stripped before saving.
 - `description` can use simple Markdown for formatting: `**bold**`, `*italic*`, `#` and `##` for larger text, `-` and `1.` lists, `[text](https://...)` links and `![what it shows](https://...)` images from a web address. It's stored as plain text, and the frontend turns the marks into formatting. Link and image addresses must start with http:// or https://, and images aren't uploaded or stored by the API. Emoji are plain text.
 - Users only ever see and change their own tasks.
+- `forgot-password` answers the same whether or not the email has an account. It emails a link to `CLIENT_URL/reset-password#token=...`, sent after the response. Locally, without `BREVO_API_KEY` and `MAIL_FROM`, the link is printed in the server console.
+- A reset link lasts 30 minutes, and stops working once the password or email changes. A missing, altered, expired or used link gets one 400 message with no `errors`. A weak password is a 400 with `errors.password`, and the link stays usable. Resetting doesn't log you in, and sessions already open last until they expire.
+- In production, each reset endpoint allows 5 requests per 15 minutes per network, and `forgot-password` also allows 3 per hour per email. These don't count against the log in limit.
