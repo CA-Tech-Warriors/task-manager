@@ -41,4 +41,16 @@ const passwordRules = [
   strongPassword('newPassword'),
 ];
 
-module.exports = { registerRules, loginRules, profileRules, passwordRules };
+const forgotPasswordRules = [body('email').isString().withMessage('Enter your email address.').bail(), email];
+
+// The token is checked in the controller, so every bad link gets the same message.
+const resetPasswordRules = [strongPassword('password')];
+
+module.exports = {
+  registerRules,
+  loginRules,
+  profileRules,
+  passwordRules,
+  forgotPasswordRules,
+  resetPasswordRules,
+};

@@ -511,6 +511,11 @@ textarea {
 .alert__text {
   flex: 1;
 }
+.alert--success {
+  background: var(--green-soft);
+  border: 1px solid var(--green);
+  color: var(--green);
+}
 
 .toast-region {
   position: fixed;
@@ -575,6 +580,10 @@ textarea {
   font-size: 14px;
   font-weight: 600;
   padding: 0;
+}
+.field__link {
+  align-self: flex-end;
+  font-size: 14px;
 }
 legend.field__label {
   margin-bottom: 8px;

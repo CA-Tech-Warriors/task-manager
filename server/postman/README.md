@@ -13,7 +13,7 @@ Owner: D (card D-6). Every API endpoint, with status checks on each request.
 Each run registers a brand-new user, so it never clashes with earlier runs:
 
 1. **Health:** the API is up and connected to the database
-2. **Auth:** register, log in, wrong password (401), profile, update profile, change password (wrong current password is 400)
+2. **Auth:** register, log in, wrong password (401), profile, update profile, change password (wrong current password is 400), and the password reset error cases (bad email, weak password, invalid link)
 3. **Tasks:** no token (401), missing title (400), create, list with filters, stats, get one, update, delete, then get it again (404)
 4. **Admin:** a regular user gets 403, admin logs in, lists users (no password hashes) and tasks (with owner names), deletes a task, can't delete itself (400), then deletes the run's user so test users don't pile up
 

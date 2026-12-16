@@ -25,6 +25,7 @@ authentication, user roles, a hosted PostgreSQL database and automated tests.
 ## Features
 
 - Sign up, log in with username or email, and choose "remember me" to stay logged in for 7 days
+- Forgot password: set a new one through a single-use link that lasts 30 minutes, sent by email
 - Create, view, edit and delete tasks with a title, description, status, priority and due date
 - Description editor that shows formatting as you type: bold, italic, text size, lists, links, images from a web address and emoji
 - Search, filter by status and priority, and sort by created date or due date
@@ -81,6 +82,8 @@ npm run seed
 
 The seed creates the tables, the `admin` and `user` roles, two accounts (`admin` / `admin123` and `alice` / `alice123`) and a few sample tasks. It's safe to run again: it skips if the admin already exists.
 
+**Password reset locally:** leave `BREVO_API_KEY` and `MAIL_FROM` empty. After you ask for a reset link, it's printed in the server console; open it in the browser. To send real emails instead, see [Password reset email](#password-reset-email).
+
 **5. Run the app**
 
 ```bash
@@ -116,6 +119,8 @@ The API runs on http://localhost:3001 and the React app on http://localhost:5173
 | `JWT_REMEMBER_EXPIRES_IN` | No | `7d` |
 | `CLIENT_URL` | Yes in production | `https://task-manager-mvv3.onrender.com` |
 | `BCRYPT_ROUNDS` | No | `12` (minimum 10) |
+| `BREVO_API_KEY` | For reset emails | a Brevo API key |
+| `MAIL_FROM` | For reset emails | a sender address verified in Brevo |
 
 **client/.env**
 
@@ -125,9 +130,34 @@ The API runs on http://localhost:3001 and the React app on http://localhost:5173
 
 Never commit a real `.env` file. Both folders have a `.env.example` to copy from.
 
+## Password reset email
+
+Reset links are sent through [Brevo](https://www.brevo.com). No extra npm package is needed.
+
+1. Create a Brevo account.
+2. Under **Senders, domains & dedicated IPs**, add the address the emails should come from and verify it.
+3. Create an API key (**SMTP & API**, then **API Keys**). It starts with `xkeysib-`.
+4. In `server/.env`, set each of these once. Use the bare address, exactly as Brevo lists it:
+
+   ```
+   BREVO_API_KEY=your-api-key
+   MAIL_FROM=your-verified-sender@example.com
+   ```
+
+5. Restart the server, then use **Forgot password?** for an account with an inbox you can open.
+
+Never put the key in `.env.example`, which is committed.
+
+If no email arrives:
+
+- Check the spam folder, then Brevo's transactional email logs. Brevo can accept a message and reject it afterwards (for example, from an unverified sender), so the server console may show nothing.
+- `Password reset email failed` in the server console means the request to Brevo itself failed.
+
+Mail sent through Brevo from a free address such as Gmail may be rewritten or land in spam. The link points to `CLIENT_URL`, so a link sent from your computer only opens on that computer.
+
 ## Deployment
 
-- **API:** Render web service from the `staging` branch. Build `npm install`, start `npm start`, health check `/api/health`. Environment: `DATABASE_URL` (Supabase Session pooler), `POSTGRES_SSL=true`, `JWT_SECRET`, `NODE_ENV=production`, `CLIENT_URL`.
+- **API:** Render web service from the `staging` branch. Build `npm install`, start `npm start`, health check `/api/health`. Environment: `DATABASE_URL` (Supabase Session pooler), `POSTGRES_SSL=true`, `JWT_SECRET`, `NODE_ENV=production`, `CLIENT_URL`, and `BREVO_API_KEY` and `MAIL_FROM` for password reset emails.
 - **React app:** Render static site from the `staging` branch. Build `npm install && npm run build`, publish `client/dist`, environment `VITE_API_URL`, and a rewrite from `/*` to `/index.html` so page refreshes work.
 
 Both redeploy automatically when a pull request is merged into `staging`.
@@ -139,7 +169,7 @@ All endpoints, request bodies, status codes and the error format are documented 
 ## Testing
 
 - **Mocha + Supertest** (`npm test`): auth, tasks, admin, error format and database tests. Most use stubbed models, so they run without a database. The database tests skip when `DATABASE_URL` isn't set.
-- **Postman/Newman** (`server/postman/`): 26 requests and 51 checks covering every route, including the error cases. It passes against both the local and the live API. See [server/postman/README.md](server/postman/README.md).
+- **Postman/Newman** (`server/postman/`): 29 requests and 57 checks covering every route, including the error cases. It passes against both the local and the live API. See [server/postman/README.md](server/postman/README.md).
 
 ## Known issues
 
