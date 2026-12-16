@@ -2,7 +2,7 @@
 // Response shapes are in docs/API.md. The frontend depends on them.
 const ApiError = require('../utils/ApiError');
 const bcrypt = require('bcryptjs');
-const { Op } = require('sequelize');
+const { Op, where, fn, col } = require('sequelize');
 const config = require('../config');
 const { User, Role } = require('../models');
 const { signToken, signResetToken, readResetUserId, verifyResetToken } = require('../utils/tokens');
@@ -181,7 +181,10 @@ exports.changePassword = async (req, res) => {
 // POST /api/auth/forgot-password  body { email }
 // 200 { message }, the same whether or not the email has an account.
 exports.forgotPassword = async (req, res) => {
-  const account = await User.scope('withPassword').findOne({ where: { email: req.body.email } });
+  // Email matching ignores case, so Name@Example.com finds name@example.com.
+  const account = await User.scope('withPassword').findOne({
+    where: where(fn('lower', col('email')), req.body.email.trim().toLowerCase()),
+  });
 
   res.status(200).json({ message: 'If an account exists for that email, we have sent a reset link.' });
   if (!account) return;

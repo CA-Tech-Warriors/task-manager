@@ -32,7 +32,8 @@ describe('Auth password reset', () => {
   // A one-account database: enough for the lookups and the conditional update.
   const useAccount = (account) => {
     stub(User, 'scope', () => ({
-      findOne: async ({ where }) => (where.email === account.email ? account : null),
+      // The controller matches on lower(email): where.logic holds the lowercased address.
+      findOne: async ({ where }) => (where.logic === account.email.toLowerCase() ? account : null),
       findByPk: async (id) => (Number(id) === account.id ? { ...account } : null),
     }));
     stub(User, 'update', async (values, { where }) => {
@@ -175,6 +176,22 @@ describe('Auth password reset', () => {
       assert.equal(sent[0].to, 'alice@example.com');
       assert.ok(sent[0].link.startsWith(`${config.clientUrl}/reset-password#token=`));
       assert.equal(verifyResetToken(sent[0].link.split('#token=')[1], account), true);
+    });
+
+    it('finds the account whatever the letter case of the email', async () => {
+      const account = await makeAccount({ email: 'Alice@Example.com' });
+      useAccount(account);
+      const sent = [];
+      stub(mailer, 'sendPasswordReset', async (to, link) => {
+        sent.push({ to, link });
+      });
+
+      const res = await forgot('  aLICE@example.COM ');
+      await settle();
+
+      assert.equal(res.status, 200);
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0].to, 'Alice@Example.com');
     });
 
     it('answers the same when the email cannot be sent, and logs no link', async () => {
