@@ -1,10 +1,10 @@
-# Spec Delta
+# password-reset Specification
 
 ## Purpose
 
 Lets a person who has forgotten their password regain access to their account through a single-use link sent to their email address, without help from an admin.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Request a reset link
 The system SHALL let a person who is not logged in request a password reset by submitting an email address, and SHALL send a reset link to that address when it belongs to an account.
@@ -14,7 +14,7 @@ The system SHALL let a person who is not logged in request a password reset by s
 - **THEN** a page asking for their account email is shown, with a way back to log in
 
 #### Scenario: Email belongs to an account
-- **WHEN** the submitted email, ignoring surrounding spaces, matches an account's email
+- **WHEN** the submitted email, ignoring surrounding spaces and letter case, matches an account's email
 - **THEN** one email containing a reset link and stating how long the link lasts is sent to that account's email address
 - **AND** the account's password is unchanged
 
